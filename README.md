@@ -1,12 +1,16 @@
-# Five 2013 open conjectures, resolved and formalized in Lean 4
+# Six open conjectures, resolved and formalized in Lean 4
 
-This repository contains five standalone Lean 4 files formalizing the resolution of five
-conjectures from 2013 papers (two universal proofs, three counterexamples).
+This repository contains six standalone Lean 4 files formalizing the resolution of six
+conjectures from 2012–2013 papers (two universal proofs, four counterexamples).
 
 Every file is **pure Lean 4.14.0**: no Mathlib, no external dependencies, no `sorry`,
-no `native_decide`, no custom axioms. Each file compiles on its own with `lean <file>`.
-`#print axioms` at the end of each file reports only Lean's standard axioms
-(`propext`, `Classical.choice`, `Quot.sound`).
+no custom axioms. Each file compiles on its own with `lean <file>`.
+
+- Files 1–5 use no `native_decide`; `#print axioms` reports only Lean's standard axioms
+  (`propext`, `Classical.choice`, `Quot.sound`).
+- File 6 (`DisproofHanusaNath.lean`) uses `native_decide` for its finite counts, so its
+  theorems depend on `Lean.ofReduceBool` (compiler-trusted evaluation). The same counts are
+  independently verified by brute force in `hanusa_nath_counterexample.py`.
 
 | # | Paper | Conjecture | Result | File | Main theorem(s) |
 |---|-------|-----------|--------|------|-----------------|
@@ -15,11 +19,12 @@ no `native_decide`, no custom axioms. Each file compiles on its own with `lean <
 | 3 | Mazzuoccolo, *On the excessive [m]-index of a tree*, [arXiv:1301.1521](https://arxiv.org/abs/1301.1521) (*Discrete Appl. Math.* 162, 2014) | Conjecture 2: an exact formula for the excessive `[4]`-index `χ'_{[4]}(G)` in terms of `χ'(G)`, `|E(G)|/4`, and `t`-splitting-set bounds | **Disproved** (9 vertices, 20 edges; `χ'_{[4]}(G) = 8`, every RHS term `≤ 7`) | [`Disproof1301_1521.lean`](Disproof1301_1521.lean) | `disproof_mazzuoccolo_2013_conjecture2`, `not_mazzuoccolo_conjecture2` |
 | 4 | Wagner, *Cops and Robbers on diameter two graphs*, [arXiv:1312.7555](https://arxiv.org/abs/1312.7555) (*Discrete Math.* 338, 2015) | For every diameter-2 graph, the standard cop number equals the teleporting cop number: `c(G) = c_T(G)` | **Disproved** (`Ci(20; {3,5,7,8})`: diameter 2, `c_T = 2`, `c ≥ 3`) | [`Disproof1312_7555.lean`](Disproof1312_7555.lean) | `disproof_wagner_2013_conjecture`, `not_wagner_telepisnormal` |
 | 5 | Ballantine–Orellana, *On the Schur-positivity of differences of products of Schur functions*, [arXiv:1310.2930](https://arxiv.org/abs/1310.2930) (*Electron. J. Combin.* 21(3), 2014, #P3.46) | Lex-minimality of `η₀ = rowSort(β, β ∩ β')` in `s_{β'} s_{β^c}` (multiplicity `0` for `η <_{lex} η₀`, multiplicity `1` at `(η₀^c + η₀', ∅)`) and non-covering of type-1 partitions by `(β, 1)` | **Proved** for all partitions `β` (8,249 lines) | [`Proof1310_2930.lean`](Proof1310_2930.lean) | `ballantine_orellana_lex_minimality`, `type1_not_covered_by_add_col1` |
+| 6 | Hanusa–Nath, *The number of self-conjugate core partitions*, [arXiv:1201.6629](https://arxiv.org/abs/1201.6629) (*J. Number Theory* 133, 2013) | Even Conjecture 1.1: `sc_{2t+2}(n) > sc_{2t}(n)` for `n ≥ 20`, `6 ≤ 2t ≤ 2⌊n/4⌋−4`. Odd Conjecture 1.2: `sc_{2t+3}(n) > sc_{2t+1}(n)` for `n ≥ 56`, `9 ≤ 2t+1 ≤ n−17` | **Both disproved** by boundary equalities: `sc_10(40) = sc_12(40) = 16`; `sc_39(57) = sc_41(57) = 163` (indeed `sc_{n−18}(n) = sc_{n−16}(n)` for every odd `n ≥ 57`) | [`DisproofHanusaNath.lean`](DisproofHanusaNath.lean) | `hanusa_nath_even_false`, `hanusa_nath_odd_false`, `hanusa_nath_conjectures_false` |
 
 Each Lean file opens with the conjecture as stated in the source paper and describes how the
 formal definitions in that file match the paper's definitions.
 
-## Summary of the five results
+## Summary of the six results
 
 ### 1. Ehrenborg–Readdy cd-index conjecture — disproved
 
@@ -79,6 +84,27 @@ scratch over `ℤ` (without requiring LR positivity or RSK).
   that `μ = (β, 1)` satisfies `c^{Λ₀}_{μ', μ^c} = 0 < 1 = c^{Λ₀}_{β', β^c}`, so
   `s_{μ'} s_{μ^c} - s_{β'} s_{β^c}` is never Schur-positive.
 
+### 6. Hanusa–Nath Even and Odd Monotonicity Conjectures — both disproved
+
+Let `sc_t(n)` be the number of self-conjugate `t`-core partitions of `n` (no hook length
+divisible by `t`). `DisproofHanusaNath.lean` defines `sc` by enumerating all partitions of `n`
+and proves the negations of both conjectures:
+
+- **Even (Conjecture 1.1):** at `n = 40`, `t = 5` (`2t = 10`, and `6 ≤ 10 ≤ 2⌊40/4⌋ − 4 = 16`),
+  `sc_10(40) = sc_12(40) = 16`, contradicting the required strict inequality.
+- **Odd (Conjecture 1.2):** at `n = 57`, `t = 19` (`2t+1 = 39`, and `9 ≤ 39 ≤ 57 − 17 = 40`),
+  `sc_39(57) = sc_41(57) = 163`. More generally, for every odd `n ≥ 57`, putting `s = n − 18`
+  gives `n − s = 18`, `n − s − 2 = 16`; since `sc(16) = sc(18) = 5` and
+  `sc_s(n) = sc(n) − sc(n − s)` for `s > n/2` (Hanusa–Nath Corollary 3.10), we get
+  `sc_{s+2}(n) = sc_s(n) = sc(n) − 5`.
+
+A Python brute-force check over all self-conjugate partitions (`46` of `n = 40`, `168` of
+`n = 57`) and the Olsson / Garvan–Kim–Stanton generating functions reproduce all counts;
+see `hanusa_nath_counterexample.py` and `hanusa_nath_counterexample_results.txt`.
+The Lean proofs of the four numerical evaluations use `native_decide` (axiom
+`Lean.ofReduceBool`); the final negations are `hanusa_nath_even_false`,
+`hanusa_nath_odd_false`, and `hanusa_nath_conjectures_false`.
+
 ## Verification
 
 Toolchain: `leanprover/lean4:v4.14.0` (see `lean-toolchain`).
@@ -93,18 +119,22 @@ lean Proof1312_2170.lean
 lean Disproof1301_1521.lean
 lean Disproof1312_7555.lean
 lean Proof1310_2930.lean
+lean DisproofHanusaNath.lean
 ```
 
-On 2026-12-26 all five files were compiled from source with Lean 4.14.0 on Linux (aarch64).
-Each exited with status 0, no errors and no warnings. Approximate runtimes on the machine used:
+Files 1–5 were compiled from source with Lean 4.14.0 on Linux (aarch64) on 2026-12-26. Each
+exited with status 0, no errors and no warnings. Approximate runtimes on the machine used:
 about 1.8 min (`Disproof1304_1169`), 10.3 min (`Proof1312_2170`), 1.8 min
-(`Disproof1301_1521`), 5 min (`Disproof1312_7555`), and 2.9 min (`Proof1310_2930`). The `#print axioms` output is emitted
-at the end of each compile.
+(`Disproof1301_1521`), 5 min (`Disproof1312_7555`), and 2.9 min (`Proof1310_2930`).
+`DisproofHanusaNath.lean` was compiled on 2026-12-28 (exit 0, no warnings, about 1.7 min).
+The `#print axioms` output is emitted at the end of each compile.
 
-The main theorems depend only on `[propext, Classical.choice, Quot.sound]` (some helper
-theorems depend only on `[propext, Quot.sound]`, and `no_3_splitting_set` on no axioms at all).
-Compiling the files does not require any `sorry`; the strings `sorry` and `native_decide` do
-not occur in code in any of the five files.
+For files 1–5 the main theorems depend only on `[propext, Classical.choice, Quot.sound]`
+(some helper theorems depend only on `[propext, Quot.sound]`, and `no_3_splitting_set` on no
+axioms at all). For file 6 the three final theorems depend on `[Lean.ofReduceBool]` because
+of `native_decide`. Compiling the files does not require any `sorry`; the string `sorry`
+does not occur in code in any of the six files, and `native_decide` occurs in code only in
+file 6.
 
 ## Status and caveats
 

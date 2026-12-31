@@ -1,0 +1,11 @@
+=== Even counterexample: n=40, t=5 (2t=10) ===
+range check: n>=20: True | 6 <= 2t <= 2*floor(n/4)-4: True
+brute force  sc_10(40), sc_12(40): 16 16
+generating fn sc_10(40), sc_12(40): 16 16
+conjecture would require sc_10(40) < sc_12(40): False
+
+=== Odd counterexample: n=57, t=19 (2t+1=39) ===
+range check: n>=56: True | 9 <= 2t+1 <= n-17: True
+brute force  sc_39(57), sc_41(57): 163 163
+generating fn sc_39(57), sc_41(57): 163 163
+conjecture would require sc_39(57) < sc_41(57): False

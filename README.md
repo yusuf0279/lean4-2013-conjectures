@@ -1,7 +1,8 @@
-# Six open conjectures, resolved and formalized in Lean 4
+# Open conjectures resolved, and partial results, in Lean 4
 
-This repository contains six standalone Lean 4 files formalizing the resolution of six
-conjectures from 2012–2013 papers (two universal proofs, four counterexamples).
+This repository contains standalone Lean 4 files: six complete resolutions of conjectures
+from 2012–2013 papers (two universal proofs, four counterexamples), plus one formalized
+partial theorem toward a 2026 open problem on additive subtraction games.
 
 Every file is **pure Lean 4.14.0**: no Mathlib, no external dependencies, no `sorry`,
 no custom axioms. Each file compiles on its own with `lean <file>`.
@@ -20,11 +21,12 @@ no custom axioms. Each file compiles on its own with `lean <file>`.
 | 4 | Wagner, *Cops and Robbers on diameter two graphs*, [arXiv:1312.7555](https://arxiv.org/abs/1312.7555) (*Discrete Math.* 338, 2015) | For every diameter-2 graph, the standard cop number equals the teleporting cop number: `c(G) = c_T(G)` | **Disproved** (`Ci(20; {3,5,7,8})`: diameter 2, `c_T = 2`, `c ≥ 3`) | [`Disproof1312_7555.lean`](Disproof1312_7555.lean) | `disproof_wagner_2013_conjecture`, `not_wagner_telepisnormal` |
 | 5 | Ballantine–Orellana, *On the Schur-positivity of differences of products of Schur functions*, [arXiv:1310.2930](https://arxiv.org/abs/1310.2930) (*Electron. J. Combin.* 21(3), 2014, #P3.46) | Lex-minimality of `η₀ = rowSort(β, β ∩ β')` in `s_{β'} s_{β^c}` (multiplicity `0` for `η <_{lex} η₀`, multiplicity `1` at `(η₀^c + η₀', ∅)`) and non-covering of type-1 partitions by `(β, 1)` | **Proved** for all partitions `β` (8,249 lines) | [`Proof1310_2930.lean`](Proof1310_2930.lean) | `ballantine_orellana_lex_minimality`, `type1_not_covered_by_add_col1` |
 | 6 | Hanusa–Nath, *The number of self-conjugate core partitions*, [arXiv:1201.6629](https://arxiv.org/abs/1201.6629) (*J. Number Theory* 133, 2013) | Even Conjecture 1.1: `sc_{2t+2}(n) > sc_{2t}(n)` for `n ≥ 20`, `6 ≤ 2t ≤ 2⌊n/4⌋−4`. Odd Conjecture 1.2: `sc_{2t+3}(n) > sc_{2t+1}(n)` for `n ≥ 56`, `9 ≤ 2t+1 ≤ n−17` | **Both disproved** by boundary equalities: `sc_10(40) = sc_12(40) = 16`; `sc_39(57) = sc_41(57) = 163` (indeed `sc_{n−18}(n) = sc_{n−16}(n)` for every odd `n ≥ 57`) | [`DisproofHanusaNath.lean`](DisproofHanusaNath.lean) | `hanusa_nath_even_false`, `hanusa_nath_odd_false`, `hanusa_nath_conjectures_false` |
+| 7 | Bhagat–Larsson–Manabe–Yamashita, *Additive sink subtraction*, [arXiv:2601.18715](https://arxiv.org/abs/2601.18715); Larsson–Manabe, [arXiv:2603.10414](https://arxiv.org/abs/2603.10414); OpenProblems `MATH-CO-COMB-0189` | For `S(m,δ) = {m, m+δ, 2m+δ}`, is the wall nimber purely periodic from `0` with period `p(6m,δ)` and dual to the sink nimber? | **Partial:** proved for `δ = d ≤ m`: period `3m+d`, period word `0^m 1^m 2^m 3^d`; verified computationally for all `m ≤ 250`, `δ ≤ 500` (0 failures) | [`SubgameLinear.lean`](SubgameLinear.lean) | `wall_linear_formula`, `wall_linear_period`, `wall_linear_blocks` |
 
 Each Lean file opens with the conjecture as stated in the source paper and describes how the
 formal definitions in that file match the paper's definitions.
 
-## Summary of the six results
+## Summary of the results
 
 ### 1. Ehrenborg–Readdy cd-index conjecture — disproved
 
@@ -105,6 +107,20 @@ The Lean proofs of the four numerical evaluations use `native_decide` (axiom
 `Lean.ofReduceBool`); the final negations are `hanusa_nath_even_false`,
 `hanusa_nath_odd_false`, and `hanusa_nath_conjectures_false`.
 
+### 7. Additive three-move subtraction games — linear regime proved
+
+For `S(m,d) = {m, m+d, 2m+d}` with `1 ≤ d ≤ m`, `SubgameLinear.lean` proves that the wall
+nimber `v_wall(0)=0`, `v_wall(x) = mex{v_wall(x-s) : s ∈ S, s ≤ x}` is purely periodic from `0`
+with period `3m+d`, and that one period is the block word `0^m 1^m 2^m 3^d`
+(`wall_linear_formula`, `wall_linear_period`, `wall_linear_blocks`). Axioms:
+`[propext, Quot.sound]`.
+
+Computationally, `subgame_verify.cpp` checks pure periodicity and the sink–wall duality for
+all `1 ≤ m ≤ 250`, `1 ≤ δ ≤ 500` (125,000 parameter pairs) with zero failures, extending the
+published verification range `m ≤ 9`, `δ ≤ 19`. `subgame_results.md` also records a closed-form
+period word for the more general regime `δ = 2km + d`, `0 ≤ d ≤ m` (checked computationally,
+not yet formalized in Lean).
+
 ## Verification
 
 Toolchain: `leanprover/lean4:v4.14.0` (see `lean-toolchain`).
@@ -120,6 +136,7 @@ lean Disproof1301_1521.lean
 lean Disproof1312_7555.lean
 lean Proof1310_2930.lean
 lean DisproofHanusaNath.lean
+lean SubgameLinear.lean
 ```
 
 Files 1–5 were compiled from source with Lean 4.14.0 on Linux (aarch64) on 2026-12-26. Each
@@ -127,6 +144,7 @@ exited with status 0, no errors and no warnings. Approximate runtimes on the mac
 about 1.8 min (`Disproof1304_1169`), 10.3 min (`Proof1312_2170`), 1.8 min
 (`Disproof1301_1521`), 5 min (`Disproof1312_7555`), and 2.9 min (`Proof1310_2930`).
 `DisproofHanusaNath.lean` was compiled on 2026-12-28 (exit 0, no warnings, about 1.7 min).
+`SubgameLinear.lean` was compiled on 2027-01-01 (exit 0, no warnings, a few seconds).
 The `#print axioms` output is emitted at the end of each compile.
 
 For files 1–5 the main theorems depend only on `[propext, Classical.choice, Quot.sound]`

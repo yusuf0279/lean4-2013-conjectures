@@ -1,0 +1,2 @@
+M=300 D=600 pairs=180000 failPeriod=0 failDual=0 maxN=630301 time=114.9s
+rc=0
